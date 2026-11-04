@@ -204,11 +204,27 @@ export default function LdDispatchPage() {
                 Assigned rider: {riders.find(r => r.user_id === schedule.rider_user_id)?.full_name || "—"}
               </p>
             )}
-            {schedule.proof_of_delivery_url && (
-              <a href={schedule.proof_of_delivery_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline mt-1 inline-block">
-                View proof of delivery
-              </a>
+            {(schedule.receiver_name || schedule.receiver_phone) && (
+              <p className="text-xs mt-2">
+                Received by: <span className="font-medium">{schedule.receiver_name || "—"}</span>
+                {schedule.receiver_phone && <span className="text-muted-foreground"> ({schedule.receiver_phone})</span>}
+              </p>
             )}
+            {schedule.delivery_note && (
+              <p className="text-xs text-muted-foreground mt-1">Handover note: {schedule.delivery_note}</p>
+            )}
+            <div className="flex flex-wrap gap-3 mt-1">
+              {schedule.proof_of_delivery_url && (
+                <a href={schedule.proof_of_delivery_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline">
+                  View delivery photo
+                </a>
+              )}
+              {schedule.receiver_signature_url && (
+                <a href={schedule.receiver_signature_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline">
+                  View signature
+                </a>
+              )}
+            </div>
           </div>
           <div className="flex flex-col gap-1">
             {schedule.status === "scheduled" && (
@@ -224,31 +240,24 @@ export default function LdDispatchPage() {
               </>
             )}
             {schedule.status === "in-progress" && (
-              <>
-                <label className="cursor-pointer">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadProof(schedule.id, f); }}
-                  />
-                  <span className="inline-flex items-center justify-center gap-1 rounded-md bg-primary text-primary-foreground text-xs font-medium px-2.5 py-1 hover:bg-primary/90">
-                    <CheckCircle className="h-3.5 w-3.5" />
-                    {uploadingId === schedule.id ? "Uploading…" : "Upload Proof & Complete"}
-                  </span>
-                </label>
-                {!isRider && (
-                  <Button size="sm" variant="ghost" onClick={() => markCompleted(schedule.id)}>
-                    Complete (no proof)
-                  </Button>
-                )}
-              </>
+              <Button size="sm" className="gap-1" onClick={() => setProofFor(schedule.id)}>
+                <CheckCircle className="h-3.5 w-3.5" /> Complete Delivery
+              </Button>
             )}
             {!isRider && schedule.status !== "cancelled" && (
               <Button size="sm" variant="outline" className="gap-1" onClick={() => setAddonsFor(schedule)}>
                 <Tag className="h-3.5 w-3.5" /> Add-ons & Charges
               </Button>
+            )}
+            {isAdmin && (
+              <div className="flex gap-1">
+                <Button size="sm" variant="ghost" className="gap-1 flex-1" onClick={() => openEdit(schedule)} aria-label="Edit">
+                  <Pencil className="h-3.5 w-3.5" /> Edit
+                </Button>
+                <Button size="sm" variant="ghost" className="gap-1 flex-1 text-destructive" onClick={() => removeSchedule(schedule.id)} aria-label="Delete">
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </Button>
+              </div>
             )}
           </div>
         </div>
