@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.ld_is_rider_only(uuid) FROM public, anon;

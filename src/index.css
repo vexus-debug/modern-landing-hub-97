@@ -1,0 +1,395 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Vista Dental Care Design System
+   Primary: Deep Navy Blue (trust, professionalism)
+   Secondary: Teal Green (health, freshness)
+   Accent: White (cleanliness, clarity)
+   All colors in HSL format
+*/
+
+@layer base {
+  :root {
+    --background: 195 30% 98%;
+    --foreground: 220 50% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 50% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 50% 15%;
+
+    /* Deep Navy Blue */
+    --primary: 220 60% 20%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Teal Green */
+    --secondary: 174 60% 40%;
+    --secondary-foreground: 0 0% 100%;
+
+    /* Light blue-gray for muted sections */
+    --muted: 210 30% 96%;
+    --muted-foreground: 220 20% 40%;
+
+    /* Mint tint accent */
+    --accent: 174 40% 92%;
+    --accent-foreground: 220 50% 15%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 30% 88%;
+    --input: 210 30% 88%;
+    --ring: 174 60% 40%;
+
+    --radius: 0.75rem;
+
+    --shadow-soft: 0 1px 2px hsl(220 60% 20% / 0.03), 0 8px 24px -8px hsl(220 60% 20% / 0.06);
+    --shadow-lift: 0 2px 4px hsl(220 60% 20% / 0.04), 0 14px 32px -10px hsl(220 60% 20% / 0.10);
+    --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Custom dental theme tokens */
+    --dental-navy: 220 60% 20%;
+    --dental-navy-light: 220 50% 30%;
+    --dental-teal: 174 60% 40%;
+    --dental-teal-light: 174 50% 50%;
+    --dental-teal-pale: 174 40% 92%;
+    --dental-mint: 165 40% 94%;
+    --dental-cream: 40 30% 97%;
+
+    /* Dashboard app tokens */
+    --sidebar-background: 220 55% 13%;
+    --sidebar-foreground: 210 30% 85%;
+    --sidebar-primary: 174 60% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 50% 18%;
+    --sidebar-accent-foreground: 174 50% 70%;
+    --sidebar-border: 220 45% 20%;
+    --sidebar-ring: 174 60% 40%;
+  }
+
+  .dark {
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.2), 0 8px 24px -8px hsl(0 0% 0% / 0.3);
+    --shadow-lift: 0 2px 4px hsl(0 0% 0% / 0.25), 0 14px 32px -10px hsl(0 0% 0% / 0.4);
+    --background: 220 50% 10%;
+    --foreground: 210 30% 96%;
+
+    --card: 220 50% 12%;
+    --card-foreground: 210 30% 96%;
+
+    --popover: 220 50% 12%;
+    --popover-foreground: 210 30% 96%;
+
+    --primary: 174 60% 45%;
+    --primary-foreground: 220 50% 10%;
+
+    --secondary: 220 40% 30%;
+    --secondary-foreground: 210 30% 96%;
+
+    --muted: 220 40% 18%;
+    --muted-foreground: 210 20% 65%;
+
+    --accent: 174 40% 25%;
+    --accent-foreground: 210 30% 96%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 30% 96%;
+
+    --border: 220 40% 20%;
+    --input: 220 40% 20%;
+    --ring: 174 60% 45%;
+
+    --sidebar-background: 220 50% 10%;
+    --sidebar-foreground: 210 30% 96%;
+    --sidebar-primary: 174 60% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 40% 18%;
+    --sidebar-accent-foreground: 210 30% 96%;
+    --sidebar-border: 220 40% 20%;
+    --sidebar-ring: 174 60% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased font-sans;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-semibold tracking-tight;
+  }
+
+  /* Tabular figures for data: tables, inputs, badges, times, amounts */
+  table, input, time, [data-numeric], .tabular-nums, .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Consistent clinical icon weight */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+}
+
+@layer components {
+  .icon-badge {
+    @apply inline-flex items-center justify-center rounded-xl bg-secondary/10 p-2 text-secondary;
+  }
+  .icon-badge-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-primary/10 p-2 text-primary;
+  }
+  .auth-showcase {
+    background:
+      radial-gradient(hsl(var(--sidebar-foreground) / 0.06) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(160deg, hsl(var(--sidebar-background)), hsl(var(--sidebar-accent)));
+  }
+  .auth-glow {
+    background: radial-gradient(circle, hsl(var(--sidebar-primary) / 0.28), transparent 65%);
+    filter: blur(10px);
+  }
+  .auth-board {
+    background: hsl(var(--sidebar-background) / 0.55);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px hsl(var(--sidebar-foreground) / 0.12), 0 24px 48px -24px hsl(var(--sidebar-background) / 0.8);
+  }
+  .auth-card {
+    @apply bg-card ring-1 ring-border/60;
+    box-shadow: 0 24px 60px -28px hsl(var(--primary) / 0.35);
+  }
+  .auth-input {
+    @apply h-12 rounded-xl border-border bg-card px-4 text-[15px] shadow-sm transition-all
+      focus-visible:ring-2 focus-visible:ring-secondary/40 focus-visible:ring-offset-0 focus-visible:border-secondary
+      aria-[invalid=true]:border-destructive/60;
+  }
+  .auth-button {
+    @apply relative inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground
+      shadow-[inset_0_1px_0_hsl(var(--primary-foreground)/0.15),0_8px_20px_-8px_hsl(var(--primary)/0.6)]
+      transition-all duration-200 hover:bg-primary/90 hover:-translate-y-px active:translate-y-0 active:scale-[0.98]
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+      disabled:pointer-events-none disabled:opacity-70;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Enhanced animations for Vista Dental */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px hsla(174, 60%, 40%, 0.4); }
+  50% { box-shadow: 0 0 40px hsla(174, 60%, 40%, 0.6); }
+}
+
+@keyframes heart-float {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 1; }
+  50% { transform: translateY(-30px) scale(1.1); opacity: 0.8; }
+}
+
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes draw-line {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes word-rotate {
+  0%, 20% { opacity: 0; transform: translateY(20px); }
+  25%, 45% { opacity: 1; transform: translateY(0); }
+  50%, 100% { opacity: 0; transform: translateY(-20px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, hsla(174, 60%, 40%, 0.2), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-heart-float {
+  animation: heart-float 3s ease-in-out infinite;
+}
+
+.animate-draw-line {
+  stroke-dasharray: 1000;
+  animation: draw-line 2s ease-out forwards;
+}
+
+/* Card hover effects */
+.card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px -10px hsla(220, 60%, 20%, 0.15);
+}
+
+/* Dashboard calm clinical background */
+.dashboard-bg {
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(1200px 600px at 100% -10%, hsl(var(--dental-teal-pale) / 0.55), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, hsl(var(--dental-mint) / 0.6), transparent 60%);
+  background-attachment: fixed;
+}
+
+.dark .dashboard-bg {
+  background-image:
+    radial-gradient(1200px 600px at 100% -10%, hsl(var(--secondary) / 0.10), transparent 60%);
+}
+
+/* Soft ambient elevation */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  transition: transform 200ms var(--ease-calm), box-shadow 200ms var(--ease-calm), border-color 200ms var(--ease-calm);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 3px;
+  background: hsl(var(--secondary));
+  opacity: 0;
+  transition: opacity 200ms var(--ease-calm);
+}
+
+.stat-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+  border-color: hsl(var(--secondary) / 0.25);
+}
+
+.stat-card:hover::before { opacity: 0.8; }
+
+.glass-card {
+  background: hsl(var(--card) / 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid hsl(var(--border) / 0.5);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Slow breathing ring for live / in-chair indicators */
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--secondary) / 0.35); }
+  50% { box-shadow: 0 0 0 6px hsl(var(--secondary) / 0); }
+}
+.animate-breathe { animation: breathe 3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe, .stat-card, .stat-card::before { animation: none; transition: none; }
+  .stat-card:hover { transform: none; }
+}
+
+/* Timeline connector */
+.timeline-item {
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: -8px;
+  width: 1.5px;
+  background: linear-gradient(to bottom, hsl(var(--border)), transparent);
+}
+
+.timeline-item:last-child::before {
+  display: none;
+}
+
+/* Gradient backgrounds */
+.gradient-hero {
+  background: linear-gradient(135deg, 
+    hsl(var(--dental-teal-pale)) 0%, 
+    hsl(var(--background)) 50%, 
+    hsl(var(--dental-mint)) 100%);
+}
+
+.gradient-animated {
+  background: linear-gradient(-45deg, 
+    hsl(var(--dental-teal)) 0%, 
+    hsl(var(--dental-navy)) 25%, 
+    hsl(var(--dental-teal-light)) 50%, 
+    hsl(var(--dental-navy-light)) 75%,
+    hsl(var(--dental-teal)) 100%);
+  background-size: 400% 400%;
+  animation: gradient-shift 15s ease infinite;
+}
+
+/* Decorative blob shapes */
+.blob {
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+
+.blob-2 {
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+}
+
+/* Section dividers */
+.wave-divider {
+  position: relative;
+}
+
+.wave-divider::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C132.3,118.93,163.32,73.17,321.39,56.44Z' fill='%23f8fafc'/%3E%3C/svg%3E") no-repeat center;
+  background-size: cover;
+}
