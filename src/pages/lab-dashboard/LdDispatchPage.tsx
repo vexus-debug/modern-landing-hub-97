@@ -289,7 +289,7 @@ export default function LdDispatchPage() {
         title="Dispatch & Pickups"
         description="Schedule and manage courier pickups and deliveries"
       >
-        <Button onClick={() => { resetForm(); setDialogOpen(true); }} className="gap-2">
+        <Button onClick={() => { resetForm(); setEditingId(null); setDialogOpen(true); }} className="gap-2">
           <Plus className="h-4 w-4" /> Schedule Pickup
         </Button>
       </PageHeader>
@@ -381,7 +381,7 @@ export default function LdDispatchPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Schedule Pickup</DialogTitle>
+            <DialogTitle>{editingId ? "Edit Record" : "Schedule Pickup"}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
@@ -456,6 +456,7 @@ export default function LdDispatchPage() {
         </DialogContent>
       </Dialog>
       <StopAddonsDialog open={!!addonsFor} onOpenChange={(o) => !o && setAddonsFor(null)} schedule={addonsFor} />
+      <DeliveryProofDialog open={!!proofFor} onOpenChange={(o) => !o && setProofFor(null)} onSubmit={completeWithProof} />
     </div>
   );
 }

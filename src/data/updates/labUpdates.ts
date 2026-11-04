@@ -3,6 +3,18 @@ import type { DashboardUpdate } from "./types";
 // Add new entries at the TOP. Write in plain, non-technical language.
 export const labUpdates: DashboardUpdate[] = [
   {
+    id: "2026-11-04-delivery-proof-options",
+    date: "2026-11-04",
+    title: "More ways to prove a delivery, plus edit and delete for managers",
+    category: "feature",
+    items: [
+      "When completing a delivery, riders can now record the receiver's name, phone number, signature, a photo and a short note.",
+      "None of these are compulsory — fill in whatever is available and tap Mark Delivered.",
+      "Completed runs show who received the package, with links to the photo and signature.",
+      "Admins and lab managers now have Edit and Delete buttons on each dispatch run to fix wrong records.",
+    ],
+  },
+  {
     id: "2026-11-04-dispatch-addons",
     date: "2026-11-04",
     title: "Add extra charges straight from Dispatch Runs",
