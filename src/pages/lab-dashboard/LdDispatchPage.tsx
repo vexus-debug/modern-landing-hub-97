@@ -11,12 +11,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Plus, Truck, Calendar as CalendarIcon, Clock, CheckCircle, MapPin, Phone, Package } from "lucide-react";
+import { Plus, Truck, Calendar as CalendarIcon, Clock, CheckCircle, MapPin, Phone, Package, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format, isToday, isTomorrow, parseISO } from "date-fns";
 import { useLdPickupSchedules, useAddLdPickupSchedule, useUpdateLdPickupSchedule, useDeleteLdPickupSchedule } from "@/hooks/useLdExtendedFeatures";
 import { useLdClients } from "@/hooks/useLabDashboard";
-import { useDispatchRiders, uploadProofOfDelivery } from "@/hooks/useDispatchRiders";
+import { useDispatchRiders } from "@/hooks/useDispatchRiders";
+import { DeliveryProofDialog } from "@/components/lab-dashboard/DeliveryProofDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ export default function LdDispatchPage() {
   const { data: riders = [] } = useDispatchRiders();
   const { roles } = useAuth();
   const isRider = roles.includes("dispatch_rider") && !roles.includes("admin") && !roles.includes("lab_manager");
+  const isAdmin = roles.includes("admin") || roles.includes("lab_manager");
   const addSchedule = useAddLdPickupSchedule();
   const updateSchedule = useUpdateLdPickupSchedule();
   const deleteSchedule = useDeleteLdPickupSchedule();
@@ -53,7 +55,8 @@ export default function LdDispatchPage() {
   const [formRiderUserId, setFormRiderUserId] = useState<string>("none");
   const [formEstimatedCases, setFormEstimatedCases] = useState(0);
   const [formNotes, setFormNotes] = useState("");
-  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const [proofFor, setProofFor] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [addonsFor, setAddonsFor] = useState<any | null>(null);
 
   // Today's and tomorrow's schedules
@@ -79,43 +82,57 @@ export default function LdDispatchPage() {
     setFormNotes("");
   };
 
+  const openEdit = (s: any) => {
+    setEditingId(s.id);
+    setFormClientId(s.client_id || "");
+    setFormPickupDate(s.pickup_date);
+    setFormPickupTime(s.pickup_time || "");
+    setFormPickupType(s.pickup_type || "pickup");
+    setFormDriverName(s.driver_name || "");
+    setFormDriverPhone(s.driver_phone || "");
+    setFormRiderUserId(s.rider_user_id || "none");
+    setFormEstimatedCases(s.estimated_cases || 0);
+    setFormNotes(s.notes || "");
+    setDialogOpen(true);
+  };
+
   const handleCreate = async () => {
     if (!formClientId) {
       toast.error("Client is required");
       return;
     }
+    const payload = {
+      client_id: formClientId,
+      pickup_date: formPickupDate,
+      pickup_time: formPickupTime,
+      pickup_type: formPickupType,
+      driver_name: formDriverName,
+      driver_phone: formDriverPhone,
+      rider_user_id: formRiderUserId !== "none" ? formRiderUserId : null,
+      estimated_cases: formEstimatedCases,
+      notes: formNotes,
+    };
     try {
-      await addSchedule.mutateAsync({
-        client_id: formClientId,
-        pickup_date: formPickupDate,
-        pickup_time: formPickupTime,
-        pickup_type: formPickupType,
-        driver_name: formDriverName,
-        driver_phone: formDriverPhone,
-        rider_user_id: formRiderUserId !== "none" ? formRiderUserId : null,
-        estimated_cases: formEstimatedCases,
-        notes: formNotes,
-        status: "scheduled",
-      } as any);
-      toast.success("Pickup scheduled");
+      if (editingId) {
+        await updateSchedule.mutateAsync({ id: editingId, ...payload } as any);
+        toast.success("Record updated");
+      } else {
+        await addSchedule.mutateAsync({ ...payload, status: "scheduled" } as any);
+        toast.success("Pickup scheduled");
+      }
       setDialogOpen(false);
+      setEditingId(null);
       resetForm();
     } catch (err: any) {
       toast.error(err.message);
     }
   };
 
-  const handleUploadProof = async (id: string, file: File) => {
-    setUploadingId(id);
-    try {
-      const url = await uploadProofOfDelivery(file);
-      await updateSchedule.mutateAsync({ id, status: "completed", completed_at: new Date().toISOString(), proof_of_delivery_url: url } as any);
-      toast.success("Proof uploaded — pickup completed");
-    } catch (err: any) {
-      toast.error(err.message);
-    } finally {
-      setUploadingId(null);
-    }
+  const completeWithProof = async (data: Record<string, any>) => {
+    if (!proofFor) return;
+    await updateSchedule.mutateAsync({ id: proofFor, status: "completed", completed_at: new Date().toISOString(), ...data } as any);
+    toast.success("Delivery completed");
+    setProofFor(null);
   };
 
   const markInProgress = async (id: string) => {
@@ -127,10 +144,11 @@ export default function LdDispatchPage() {
     }
   };
 
-  const markCompleted = async (id: string) => {
+  const removeSchedule = async (id: string) => {
+    if (!confirm("Delete this record permanently? This cannot be undone.")) return;
     try {
-      await updateSchedule.mutateAsync({ id, status: "completed", completed_at: new Date().toISOString() });
-      toast.success("Marked completed");
+      await deleteSchedule.mutateAsync(id);
+      toast.success("Record deleted");
     } catch (err: any) {
       toast.error(err.message);
     }
@@ -204,11 +222,27 @@ export default function LdDispatchPage() {
                 Assigned rider: {riders.find(r => r.user_id === schedule.rider_user_id)?.full_name || "—"}
               </p>
             )}
-            {schedule.proof_of_delivery_url && (
-              <a href={schedule.proof_of_delivery_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline mt-1 inline-block">
-                View proof of delivery
-              </a>
+            {(schedule.receiver_name || schedule.receiver_phone) && (
+              <p className="text-xs mt-2">
+                Received by: <span className="font-medium">{schedule.receiver_name || "—"}</span>
+                {schedule.receiver_phone && <span className="text-muted-foreground"> ({schedule.receiver_phone})</span>}
+              </p>
             )}
+            {schedule.delivery_note && (
+              <p className="text-xs text-muted-foreground mt-1">Handover note: {schedule.delivery_note}</p>
+            )}
+            <div className="flex flex-wrap gap-3 mt-1">
+              {schedule.proof_of_delivery_url && (
+                <a href={schedule.proof_of_delivery_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline">
+                  View delivery photo
+                </a>
+              )}
+              {schedule.receiver_signature_url && (
+                <a href={schedule.receiver_signature_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline">
+                  View signature
+                </a>
+              )}
+            </div>
           </div>
           <div className="flex flex-col gap-1">
             {schedule.status === "scheduled" && (
@@ -224,31 +258,24 @@ export default function LdDispatchPage() {
               </>
             )}
             {schedule.status === "in-progress" && (
-              <>
-                <label className="cursor-pointer">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadProof(schedule.id, f); }}
-                  />
-                  <span className="inline-flex items-center justify-center gap-1 rounded-md bg-primary text-primary-foreground text-xs font-medium px-2.5 py-1 hover:bg-primary/90">
-                    <CheckCircle className="h-3.5 w-3.5" />
-                    {uploadingId === schedule.id ? "Uploading…" : "Upload Proof & Complete"}
-                  </span>
-                </label>
-                {!isRider && (
-                  <Button size="sm" variant="ghost" onClick={() => markCompleted(schedule.id)}>
-                    Complete (no proof)
-                  </Button>
-                )}
-              </>
+              <Button size="sm" className="gap-1" onClick={() => setProofFor(schedule.id)}>
+                <CheckCircle className="h-3.5 w-3.5" /> Complete Delivery
+              </Button>
             )}
             {!isRider && schedule.status !== "cancelled" && (
               <Button size="sm" variant="outline" className="gap-1" onClick={() => setAddonsFor(schedule)}>
                 <Tag className="h-3.5 w-3.5" /> Add-ons & Charges
               </Button>
+            )}
+            {isAdmin && (
+              <div className="flex gap-1">
+                <Button size="sm" variant="ghost" className="gap-1 flex-1" onClick={() => openEdit(schedule)} aria-label="Edit">
+                  <Pencil className="h-3.5 w-3.5" /> Edit
+                </Button>
+                <Button size="sm" variant="ghost" className="gap-1 flex-1 text-destructive" onClick={() => removeSchedule(schedule.id)} aria-label="Delete">
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </Button>
+              </div>
             )}
           </div>
         </div>
@@ -262,7 +289,7 @@ export default function LdDispatchPage() {
         title="Dispatch & Pickups"
         description="Schedule and manage courier pickups and deliveries"
       >
-        <Button onClick={() => { resetForm(); setDialogOpen(true); }} className="gap-2">
+        <Button onClick={() => { resetForm(); setEditingId(null); setDialogOpen(true); }} className="gap-2">
           <Plus className="h-4 w-4" /> Schedule Pickup
         </Button>
       </PageHeader>
@@ -354,7 +381,7 @@ export default function LdDispatchPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Schedule Pickup</DialogTitle>
+            <DialogTitle>{editingId ? "Edit Record" : "Schedule Pickup"}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
@@ -429,6 +456,7 @@ export default function LdDispatchPage() {
         </DialogContent>
       </Dialog>
       <StopAddonsDialog open={!!addonsFor} onOpenChange={(o) => !o && setAddonsFor(null)} schedule={addonsFor} />
+      <DeliveryProofDialog open={!!proofFor} onOpenChange={(o) => !o && setProofFor(null)} onSubmit={completeWithProof} />
     </div>
   );
 }
