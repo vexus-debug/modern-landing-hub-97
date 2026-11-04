@@ -1,0 +1,3 @@
+CREATE POLICY "Staff read inventory images" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'inventory-images');
+CREATE POLICY "Staff upload inventory images" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'inventory-images' AND (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'accountant') OR public.has_role(auth.uid(),'dentist') OR public.has_role(auth.uid(),'receptionist')));
+CREATE POLICY "Admins delete inventory images" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'inventory-images' AND public.has_role(auth.uid(),'admin'));
