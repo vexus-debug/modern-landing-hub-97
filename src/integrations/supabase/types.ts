@@ -3115,6 +3115,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           created_by: string | null
+          delivery_note: string | null
           driver_name: string | null
           driver_phone: string | null
           estimated_cases: number | null
@@ -3124,6 +3125,9 @@ export type Database = {
           pickup_time: string | null
           pickup_type: string
           proof_of_delivery_url: string | null
+          receiver_name: string | null
+          receiver_phone: string | null
+          receiver_signature_url: string | null
           rider_user_id: string | null
           status: string
           tray_count: number
@@ -3136,6 +3140,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           created_by?: string | null
+          delivery_note?: string | null
           driver_name?: string | null
           driver_phone?: string | null
           estimated_cases?: number | null
@@ -3145,6 +3150,9 @@ export type Database = {
           pickup_time?: string | null
           pickup_type?: string
           proof_of_delivery_url?: string | null
+          receiver_name?: string | null
+          receiver_phone?: string | null
+          receiver_signature_url?: string | null
           rider_user_id?: string | null
           status?: string
           tray_count?: number
@@ -3157,6 +3165,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           created_by?: string | null
+          delivery_note?: string | null
           driver_name?: string | null
           driver_phone?: string | null
           estimated_cases?: number | null
@@ -3166,6 +3175,9 @@ export type Database = {
           pickup_time?: string | null
           pickup_type?: string
           proof_of_delivery_url?: string | null
+          receiver_name?: string | null
+          receiver_phone?: string | null
+          receiver_signature_url?: string | null
           rider_user_id?: string | null
           status?: string
           tray_count?: number
