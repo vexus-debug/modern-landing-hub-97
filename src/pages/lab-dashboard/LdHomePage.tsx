@@ -30,16 +30,20 @@ const fadeIn = {
 };
 
 export default function LdHomePage() {
-  const { roles } = useAuth();
+  const { roles, loading } = useAuth();
   const role = resolveLabRole(roles);
-  const [viewAs, setViewAs] = useState<LabOverviewRole>(role);
-  const active = role === "admin" ? viewAs : role;
+  // No choice is locked in until the user deliberately picks one — admins land on the admin view.
+  const [viewAs, setViewAs] = useState<LabOverviewRole | null>(null);
+  const active = role === "admin" ? (viewAs ?? "admin") : role;
+  if (loading) {
+    return <PageSkeleton />;
+  }
   return (
     <div className="space-y-6">
       {role === "admin" && (
         <div className="flex items-center justify-end gap-2">
           <span className="text-xs text-muted-foreground">View as</span>
-          <Select value={viewAs} onValueChange={(v) => setViewAs(v as LabOverviewRole)}>
+          <Select value={viewAs ?? "admin"} onValueChange={(v) => setViewAs(v as LabOverviewRole)}>
             <SelectTrigger className="w-44 h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {(Object.keys(LAB_ROLE_LABELS) as LabOverviewRole[]).map((r) => (

@@ -3,6 +3,16 @@ import type { DashboardUpdate } from "./types";
 // Add new entries at the TOP. Write in plain, non-technical language.
 export const labUpdates: DashboardUpdate[] = [
   {
+    id: "2026-11-05-admin-default-view",
+    date: "2026-11-05",
+    title: "Admins now land on the admin view of the home dashboard",
+    category: "bug_fix",
+    items: [
+      "The home dashboard now opens straight to the admin view — no more landing on another role's view.",
+      "You can still switch views with \"View as\" at the top, and it stays on your chosen view until you change it.",
+    ],
+  },
+  {
     id: "2026-11-04-delivery-proof-options",
     date: "2026-11-04",
     title: "More ways to prove a delivery, plus edit and delete for managers",
