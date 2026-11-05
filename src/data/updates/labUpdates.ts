@@ -3,6 +3,16 @@ import type { DashboardUpdate } from "./types";
 // Add new entries at the TOP. Write in plain, non-technical language.
 export const labUpdates: DashboardUpdate[] = [
   {
+    id: "2026-11-05-faster-case-list",
+    date: "2026-11-05",
+    title: "Lab cases list loads much faster",
+    category: "improvement",
+    items: [
+      "The Lab Cases page now shows your cases much quicker, even with over a thousand cases.",
+      "Returning to the page shows the list instantly while it refreshes in the background.",
+    ],
+  },
+  {
     id: "2026-11-05-admin-default-view",
     date: "2026-11-05",
     title: "Admins now land on the admin view of the home dashboard",

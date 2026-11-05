@@ -1,35 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { isDispatchRiderOnly } from "@/lib/ld-overview-role";
 
-function useSupabaseUser() {
-  const [userId, setUserId] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUserId(session?.user?.id ?? null);
-      setReady(true);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUserId(session?.user?.id ?? null);
-      setReady(true);
-    });
-    return () => subscription.unsubscribe();
-  }, []);
-
-  return { userId, ready };
-}
-
 function useAuthedLdQuery<TData>(queryKey: readonly unknown[], queryFn: () => Promise<TData>) {
-  const { userId, ready } = useSupabaseUser();
+  // Use the shared auth session so queries start the moment the page opens.
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   return useQuery({
     queryKey: [...queryKey, userId ?? "anonymous"],
-    enabled: ready && !!userId,
+    enabled: !!userId,
     queryFn,
   });
 }
@@ -168,17 +150,26 @@ export function useLdCases() {
       // Supabase caps a single query at 1000 rows; fetch in batches up to 10,000 cases
       const PAGE_SIZE = 1000;
       const MAX_ROWS = 10000;
-      const allRows: any[] = [];
-      for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
-        const { data, error } = await supabase
-          .from("ld_cases")
-          .select("*, client:ld_clients(clinic_name, doctor_name, clinic_code), technician:ld_staff!ld_cases_assigned_technician_id_fkey(full_name), work_type:ld_work_types(name)")
-          .order("case_number", { ascending: false })
-          .range(from, from + PAGE_SIZE - 1);
-        if (error) throw error;
-        allRows.push(...(data || []));
-        if (!data || data.length < PAGE_SIZE) break;
-      }
+      const SELECT = "*, client:ld_clients(clinic_name, doctor_name, clinic_code), technician:ld_staff!ld_cases_assigned_technician_id_fkey(full_name), work_type:ld_work_types(name)";
+      const fetchPage = (from: number) => supabase
+        .from("ld_cases")
+        .select(SELECT)
+        .order("case_number", { ascending: false })
+        .range(from, from + PAGE_SIZE - 1);
+      // Fetch the first page with a row count, then load the rest in parallel (no waiting chain).
+      const first = await supabase
+        .from("ld_cases")
+        .select(SELECT, { count: "estimated" })
+        .order("case_number", { ascending: false })
+        .range(0, PAGE_SIZE - 1);
+      if (first.error) throw first.error;
+      const allRows: any[] = [...(first.data || [])];
+      if (allRows.length < PAGE_SIZE) return allRows;
+      const total = Math.min(first.count ?? MAX_ROWS, MAX_ROWS);
+      const offsets: number[] = [];
+      for (let from = PAGE_SIZE; from < total + PAGE_SIZE && from < MAX_ROWS; from += PAGE_SIZE) offsets.push(from);
+      const rest = await Promise.all(offsets.map(fetchPage));
+      for (const r of rest) { if (r.error) throw r.error; allRows.push(...(r.data || [])); }
       return allRows;
   });
 }
